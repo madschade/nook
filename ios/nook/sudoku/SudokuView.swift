@@ -32,12 +32,7 @@ struct SudokuView: View {
         #endif
         .toolbar {
             NavigationLink {
-                ScoresView(
-                    boards: Level.allCases.map {
-                        ScoreBoard(name: $0.name, scores: model.scores($0))
-                    },
-                    selected: model.level.name
-                )
+                ScoresView(boards: model.boards, selected: model.level.name)
             } label: {
                 Label("best times", systemImage: "trophy")
             }

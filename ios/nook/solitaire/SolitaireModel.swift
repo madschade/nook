@@ -61,7 +61,6 @@ final class SolitaireModel {
             game = MobileSolitaire(try Saves.directory().path(percentEncoded: false))
             try game?.load()
         }
-        if !started { start() }
     }
 
     func run(_ running: Bool) {
@@ -85,6 +84,10 @@ final class SolitaireModel {
                 date: Date(timeIntervalSince1970: TimeInterval(game.scoreDate(count, index: index)))
             )
         }
+    }
+
+    var boards: [ScoreBoard] {
+        [1, 3].map { ScoreBoard(name: Self.name(drawing: $0), scores: scores(drawing: $0)) }
     }
 
     func start() { attempt { try game?.start() } }

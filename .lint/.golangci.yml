@@ -1,4 +1,4 @@
-# golangci-lint v2.
+# golangci-lint v2. go.just's lint and fmt point at this file; repos add nothing.
 version: "2"
 
 linters:

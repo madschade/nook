@@ -3,7 +3,10 @@
 Small, quiet games for iPhone. No ads, no accounts, no network: puzzles are made
 on the phone, and saves stay there, left out of backups.
 
-The games are Go (`pkg/`); the screens are SwiftUI (`ios/`).
+The games are Go (`pkg/`); the screens are SwiftUI (`ios/`). Bridge is the
+exception: `bridge/` is TypeScript over the bidding, card play and scoring of the
+[bridge](https://github.com/madschade/bridge) repo. `just bridge build` bundles
+it into `ios/nook/bridge/solo.js`, which runs in iOS's own JavaScript engine.
 
 ```sh
 just setup       # Go, the iOS simulator; says where to get Xcode
@@ -30,8 +33,31 @@ install it again.
    Settings → Privacy & Security, and trusting yourself, under Settings →
    General → VPN & Device Management.
 
-To keep your team out of git, put `DEVELOPMENT_TEAM = <team id>` in
-`ios/Local.xcconfig` instead of choosing it in Xcode.
+### Updating
+
+The app never updates itself: it has no network code to check with. To get a new
+version, plug in your iPhone and run this, then press ⌘R in Xcode:
+
+```sh
+git pull --autostash   # keeps the signing changes you made in Xcode
+just ios
+```
+
+It installs over the old one, and your games and best times stay. Deleting the
+app, or changing its bundle identifier, starts you from nothing. With a free
+Apple ID, pressing ⌘R again is also how you renew it after 7 days.
+
+### Keeping your team out of git
+
+Choosing a team in Xcode writes its ID into the project file. To commit without
+it, leave the team alone in Xcode and run this once on each Mac, from this
+folder, with your own ID:
+
+```sh
+echo "DEVELOPMENT_TEAM = YOURTEAMID" > ios/Local.xcconfig
+```
+
+Git ignores that file.
 
 ## Note
 

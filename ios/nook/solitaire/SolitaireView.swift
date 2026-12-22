@@ -36,13 +36,8 @@ struct SolitaireView: View {
         .toolbar {
             NavigationLink {
                 ScoresView(
-                    boards: [1, 3].map {
-                        ScoreBoard(
-                            name: SolitaireModel.name(drawing: $0),
-                            scores: model.scores(drawing: $0))
-                    },
-                    selected: SolitaireModel.name(drawing: model.drawCount)
-                )
+                    boards: model.boards,
+                    selected: SolitaireModel.name(drawing: model.drawCount))
             } label: {
                 Label("best times", systemImage: "trophy")
             }
@@ -60,6 +55,7 @@ struct SolitaireView: View {
         .sensoryFeedback(.success, trigger: model.won) { _, won in won }
         .onAppear {
             model.open()
+            if !model.started { model.start() }
             visible = true
         }
         .onDisappear { visible = false }

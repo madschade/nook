@@ -12,6 +12,7 @@ struct HomeView: View {
                 Group {
                     NavigationLink("sudoku") { SudokuView() }
                     NavigationLink("solitaire") { SolitaireView() }
+                    NavigationLink("bridge") { BridgeView() }
                 }
                 .font(.system(.title2, design: .rounded))
                 .buttonStyle(.plain)
@@ -21,6 +22,11 @@ struct HomeView: View {
             .padding(32)
             .screen()
             .toolbar {
+                NavigationLink {
+                    AllScoresView()
+                } label: {
+                    Label("best times", systemImage: "trophy")
+                }
                 NavigationLink {
                     SettingsView(settings: settings)
                 } label: {

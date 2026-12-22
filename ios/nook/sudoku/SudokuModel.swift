@@ -119,6 +119,10 @@ final class SudokuModel {
         }
     }
 
+    var boards: [ScoreBoard] {
+        Level.allCases.map { ScoreBoard(name: $0.name, scores: scores($0)) }
+    }
+
     func start(_ level: Level) {
         selected = nil
         tool = nil

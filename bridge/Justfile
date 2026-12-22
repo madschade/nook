@@ -1,0 +1,24 @@
+repo := source_directory() / "../../bridge"
+out := source_directory() / "out"
+
+# Install esbuild and TypeScript
+install:
+    pnpm install --frozen-lockfile
+
+# Compile SAYC, the strategies and the scoring from the bridge repo beside this one into out/
+compile:
+    @command -v bidc >/dev/null || { echo "bidc not found; run \`just install\` in the bridge repo"; exit 1; }
+    rm -rf {{quote(out)}}
+    cd {{quote(repo)}} && bidc emit --system sayc --ts-out {{quote(out / "bid")}}
+    cd {{quote(repo)}} && uv run playc build --out {{quote(out / "strategies")}}
+    mv {{quote(out / "strategies/ts")}} {{quote(out / "play")}}
+    cd {{quote(repo)}} && uv run python -m score.runtime --out {{quote(out / "score")}}
+
+# Rebuild the app's solo.js, then commit it
+build: compile
+    pnpm exec esbuild src/index.ts --bundle --minify --format=iife --global-name=bridge --target=safari17 --outfile=../ios/nook/bridge/solo.js
+
+# Type-check, and play games through (after `compile`)
+test:
+    pnpm exec tsc
+    node --test 'tests/*.test.ts'

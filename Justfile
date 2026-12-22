@@ -35,6 +35,9 @@ offline:
 
 check: lint offline test
 
+# The bridge game's logic: `just bridge <recipe>`, e.g. `just bridge build`
+mod bridge
+
 # Compile the Go core into ios/Mobile.xcframework (needs Xcode); a failure leaves the last one
 core:
     GOBIN="$PWD/bin" go install tool
