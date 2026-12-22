@@ -1,0 +1,19 @@
+# golangci-lint v2.
+version: "2"
+
+linters:
+  # The standard set (errcheck, govet, ineffassign, staticcheck, unused), and revive.
+  enable:
+    - revive
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/madschade
+
+issues:
+  max-same-issues: 0

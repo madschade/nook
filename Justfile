@@ -1,4 +1,4 @@
-import '../dotfiles/go.just'
+import '.lint/go.just'
 
 # The newest Xcode that runs on macOS 15.6
 xcode := "26.3"
