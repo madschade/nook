@@ -1,0 +1,5 @@
+.DS_Store
+/ios/Mobile.xcframework/
+/bin/
+/ios/build/
+xcuserdata/
