@@ -24,16 +24,6 @@ enum Tool: Equatable {
     case erase
 }
 
-struct Score: Identifiable {
-    let id: Int
-    let seconds: Int
-    let date: Date
-}
-
-extension Int {
-    var asTime: String { Duration.seconds(self).formatted(.time(pattern: .minuteSecond)) }
-}
-
 struct Cell: Identifiable {
     let id: Int
     let digit: Int

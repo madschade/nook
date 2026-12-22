@@ -7,3 +7,15 @@ extension View {
             .background(Color("Background").ignoresSafeArea())
     }
 }
+
+struct Caption: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.system(.footnote, design: .rounded))
+            .foregroundStyle(.secondary)
+    }
+}

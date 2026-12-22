@@ -1,15 +1,15 @@
-package game_test
+package clock_test
 
 import (
 	"testing"
 	"time"
 
-	"github.com/madschade/nook/pkg/sudoku/game"
+	"github.com/madschade/nook/pkg/clock"
 )
 
 func TestClockCountsOnlyWhileRunning(t *testing.T) {
 	at := func(seconds int) time.Time { return time.Unix(1000+int64(seconds), 0) }
-	g := &game.Game{}
+	g := &clock.Clock{}
 	g.Tick(at(5))
 	g.Resume(at(10))
 	g.Resume(at(12))

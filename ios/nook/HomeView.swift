@@ -9,9 +9,12 @@ struct HomeView: View {
                 Text("nook")
                     .font(.system(size: 48, weight: .light, design: .rounded))
                     .accessibilityAddTraits(.isHeader)
-                NavigationLink("sudoku") { SudokuView() }
-                    .font(.system(.title2, design: .rounded))
-                    .buttonStyle(.plain)
+                Group {
+                    NavigationLink("sudoku") { SudokuView() }
+                    NavigationLink("solitaire") { SolitaireView() }
+                }
+                .font(.system(.title2, design: .rounded))
+                .buttonStyle(.plain)
                 Spacer()
             }
             .frame(maxWidth: .infinity, alignment: .leading)

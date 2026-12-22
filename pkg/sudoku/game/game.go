@@ -5,6 +5,7 @@ import (
 	"math/rand/v2"
 	"time"
 
+	"github.com/madschade/nook/pkg/clock"
 	"github.com/madschade/nook/pkg/sudoku/generator"
 	"github.com/madschade/nook/pkg/sudoku/models"
 )
@@ -16,10 +17,7 @@ type Game struct {
 	Board   models.Board
 	Notes   [models.Cells]models.Digits
 	History []Move
-	// Time is how long the clock has run.
-	Time time.Duration
-
-	running time.Time
+	clock.Clock
 }
 
 // Move is what each cell it changed held before.
@@ -36,6 +34,13 @@ type Before struct {
 func New(r *rand.Rand, level models.Level) *Game {
 	puzzle := generator.ForLevel(level).Generate(r)
 	return &Game{Level: level, Puzzle: puzzle, Board: puzzle}
+}
+
+// Resume starts the clock, unless the game is solved.
+func (g *Game) Resume(now time.Time) {
+	if !g.Board.Solved() {
+		g.Clock.Resume(now)
+	}
 }
 
 // Given reports whether a cell is part of the puzzle, and so fixed.

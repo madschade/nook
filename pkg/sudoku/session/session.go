@@ -7,9 +7,9 @@ import (
 	"time"
 
 	"github.com/madschade/nook/pkg/save"
+	"github.com/madschade/nook/pkg/scores"
 	"github.com/madschade/nook/pkg/sudoku/game"
 	"github.com/madschade/nook/pkg/sudoku/models"
-	"github.com/madschade/nook/pkg/sudoku/scores"
 	"github.com/madschade/nook/pkg/sudoku/solver"
 )
 
@@ -25,7 +25,7 @@ type Session struct {
 	options  models.Options
 	game     *game.Game
 	solution models.Board
-	scores   scores.Scores
+	scores   scores.Scores[models.Level]
 	place    int
 }
 
@@ -35,14 +35,14 @@ func New(dir save.Dir) *Session {
 		dir:     dir,
 		options: models.DefaultOptions(),
 		game:    &game.Game{},
-		scores:  scores.Scores{},
+		scores:  scores.Scores[models.Level]{},
 	}
 }
 
 // Load opens the saved game, best times and options, if there are any. Each
 // loads when another is damaged.
 func (s *Session) Load() error {
-	saved, best, options := &game.Game{}, scores.Scores{}, models.DefaultOptions()
+	saved, best, options := &game.Game{}, scores.Scores[models.Level]{}, models.DefaultOptions()
 	_, gameErr := s.dir.Read(gameFile, saved)
 	if gameErr == nil {
 		s.play(saved)

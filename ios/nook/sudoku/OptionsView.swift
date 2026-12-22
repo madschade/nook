@@ -13,15 +13,15 @@ struct OptionsView: View {
                     Text("add + remove").tag(AutoNotes.full)
                 }
                 .pickerStyle(.segmented)
-                caption(notes)
+                Caption(notes)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Toggle("highlight notes", isOn: $model.options.highlightNotes)
-                caption("Picks out notes of the selected digit.")
+                Caption("Picks out notes of the selected digit.")
             }
             VStack(alignment: .leading, spacing: 4) {
                 Toggle("check mistakes", isOn: $model.options.checkMistakes)
-                caption(
+                Caption(
                     model.options.checkMistakes
                         ? "Any wrong digit turns red."
                         : "Only repeated digits turn red.")
@@ -43,12 +43,6 @@ struct OptionsView: View {
         case .remove: "Entering a digit removes the notes it rules out."
         case .full: "Every possible digit is noted and kept up to date. Replaces your notes."
         }
-    }
-
-    private func caption(_ text: String) -> some View {
-        Text(text)
-            .font(.system(.footnote, design: .rounded))
-            .foregroundStyle(.secondary)
     }
 }
 

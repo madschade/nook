@@ -1,17 +1,28 @@
 import SwiftUI
 
+struct Score: Identifiable {
+    let id: Int
+    let seconds: Int
+    let date: Date
+}
+
+struct ScoreBoard {
+    let name: String
+    let scores: [Score]
+}
+
 struct ScoresView: View {
-    let model: SudokuModel
-    @State var level: Level
+    let boards: [ScoreBoard]
+    @State var selected: String
 
     var body: some View {
         VStack(spacing: 24) {
-            Picker("level", selection: $level) {
-                ForEach(Level.allCases, id: \.self) { Text($0.name) }
+            Picker("best times", selection: $selected) {
+                ForEach(boards, id: \.name) { Text($0.name).tag($0.name) }
             }
             .pickerStyle(.segmented)
 
-            let scores = model.scores(level)
+            let scores = boards.first { $0.name == selected }?.scores ?? []
             if scores.isEmpty {
                 Text("no times yet")
                     .foregroundStyle(.secondary)
@@ -45,5 +56,13 @@ struct ScoresView: View {
 }
 
 #Preview {
-    NavigationStack { ScoresView(model: SudokuModel(), level: .easy) }
+    NavigationStack { 
+        ScoresView(
+            boards: [
+                ScoreBoard(name: "easy", scores: [Score(id: 1, seconds: 272, date: .now)]),
+                ScoreBoard(name: "hard", scores: []),
+            ],
+            selected: "easy"
+        )
+    }
 }

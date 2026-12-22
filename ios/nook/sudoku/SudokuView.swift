@@ -9,12 +9,11 @@ struct SudokuView: View {
         VStack(spacing: 32) {
             if model.started {
                 VStack(spacing: 12) {
-                    status
+                    StatusRow(name: model.level.name, seconds: model.seconds)
                     BoardView(model: model)
                 }
                 if model.solved {
-                    Text(result)
-                        .font(.system(.title, design: .rounded, weight: .light))
+                    ResultText(word: "solved", place: model.place)
                     LevelPicker(start: model.start)
                 } else {
                     PadView(model: model)
@@ -33,7 +32,12 @@ struct SudokuView: View {
         #endif
         .toolbar {
             NavigationLink {
-                ScoresView(model: model, level: model.level)
+                ScoresView(
+                    boards: Level.allCases.map {
+                        ScoreBoard(name: $0.name, scores: model.scores($0))
+                    },
+                    selected: model.level.name
+                )
             } label: {
                 Label("best times", systemImage: "trophy")
             }
@@ -63,27 +67,6 @@ struct SudokuView: View {
         ) {
         } message: {
             Text(model.problem ?? "")
-        }
-    }
-
-    private var status: some View {
-        HStack {
-            Text(model.level.name)
-            Spacer()
-            TimelineView(.periodic(from: .now, by: 1)) { _ in
-                Text(model.seconds().asTime)
-                    .monospacedDigit()
-            }
-        }
-        .font(.system(.subheadline, design: .rounded))
-        .foregroundStyle(.secondary)
-    }
-
-    private var result: String {
-        switch model.place {
-        case 0: "solved"
-        case 1: "solved, best time"
-        default: "solved, #\(model.place)"
         }
     }
 }
