@@ -8,6 +8,22 @@ enum Level: Int, CaseIterable {
     var name: String { String(describing: self) }
 }
 
+enum AutoNotes: Int, CaseIterable {
+    case off, remove, full
+}
+
+struct Options: Equatable {
+    var autoNotes = AutoNotes.remove
+    var checkMistakes = false
+    var highlightNotes = true
+    var digitFirst = false
+}
+
+enum Tool: Equatable {
+    case digit(Int)
+    case erase
+}
+
 struct Score: Identifiable {
     let id: Int
     let seconds: Int
@@ -22,7 +38,7 @@ struct Cell: Identifiable {
     let id: Int
     let digit: Int
     let given: Bool
-    let conflict: Bool
+    let flagged: Bool
     let notes: [Int]
 
     var row: Int { id / 9 }
@@ -44,6 +60,8 @@ final class SudokuModel {
     private(set) var level = Level.easy
     private(set) var place = 0
     var selected: Int?
+    private(set) var tool: Tool?
+    private var saved = Options()
     var noting = false
     var problem: String?
 
@@ -52,6 +70,31 @@ final class SudokuModel {
     var started: Bool { !cells.isEmpty }
 
     var selectedCell: Cell? { selected.map { cells[$0] } }
+
+    var options: Options {
+        get { saved }
+        set {
+            if newValue.digitFirst != saved.digitFirst {
+                selected = nil
+                tool = nil
+            }
+            attempt {
+                try game?.setOptions(
+                    newValue.autoNotes.rawValue,
+                    checkMistakes: newValue.checkMistakes,
+                    highlightNotes: newValue.highlightNotes,
+                    digitFirst: newValue.digitFirst
+                )
+            }
+        }
+    }
+
+    /// The digit to pick out on the board.
+    var focus: Int? {
+        if case .digit(let digit) = tool { return digit }
+        guard let digit = selectedCell?.digit, digit != 0 else { return nil }
+        return digit
+    }
 
     func open() {
         guard game == nil else { return }
@@ -88,24 +131,48 @@ final class SudokuModel {
 
     func start(_ level: Level) {
         selected = nil
+        tool = nil
         noting = false
         attempt { try game?.start(level.rawValue) }
     }
 
+    func tap(_ cell: Int) {
+        guard options.digitFirst else {
+            selected = cell
+            return
+        }
+        let held = cells[cell]
+        switch tool {
+        case .digit(let digit) where !held.given: put(digit, in: cell)
+        case .erase: attempt { try game?.erase(cell) }
+        default: if held.digit != 0 { tool = .digit(held.digit) }
+        }
+    }
+
     func press(_ digit: Int) {
-        guard let selected else { return }
-        attempt {
-            if noting {
-                try game?.note(selected, digit: digit)
-            } else {
-                try game?.enter(selected, digit: digit)
-            }
+        if options.digitFirst {
+            tool = tool == .digit(digit) ? nil : .digit(digit)
+        } else if let selected {
+            put(digit, in: selected)
         }
     }
 
     func erase() {
-        guard let selected else { return }
-        attempt { try game?.erase(selected) }
+        if options.digitFirst {
+            tool = tool == .erase ? nil : .erase
+        } else if let selected {
+            attempt { try game?.erase(selected) }
+        }
+    }
+
+    private func put(_ digit: Int, in cell: Int) {
+        attempt {
+            if noting {
+                try game?.note(cell, digit: digit)
+            } else {
+                try game?.enter(cell, digit: digit)
+            }
+        }
     }
 
     func undo() {
@@ -122,13 +189,20 @@ final class SudokuModel {
     }
 
     private func refresh() {
-        guard let game, game.started() else { return }
+        guard let game else { return }
+        saved = Options(
+            autoNotes: AutoNotes(rawValue: game.autoNotes()) ?? .remove,
+            checkMistakes: game.checkMistakes(),
+            highlightNotes: game.highlightNotes(),
+            digitFirst: game.digitFirst()
+        )
+        guard game.started() else { return }
         cells = (0..<81).map { cell in
             Cell(
                 id: cell,
                 digit: game.digit(cell),
                 given: game.given(cell),
-                conflict: game.conflict(cell),
+                flagged: game.flagged(cell),
                 notes: (1...9).filter { game.noted(cell, digit: $0) }
             )
         }
@@ -137,6 +211,9 @@ final class SudokuModel {
         solved = game.solved()
         level = Level(rawValue: game.level()) ?? .easy
         place = game.place()
-        if solved { selected = nil }
+        if solved {
+            selected = nil
+            tool = nil
+        }
     }
 }

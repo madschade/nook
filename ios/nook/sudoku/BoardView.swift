@@ -9,9 +9,9 @@ struct BoardView: View {
                 GridRow {
                     ForEach(model.cells[row * 9..<row * 9 + 9]) { cell in
                         Button {
-                            model.selected = cell.id
+                            model.tap(cell.id)
                         } label: {
-                            CellView(cell: cell, shade: shade(cell))
+                            CellView(cell: cell, shade: shade(cell), note: focusedNote)
                         }
                         .buttonStyle(.plain)
                         .disabled(model.solved)
@@ -26,11 +26,15 @@ struct BoardView: View {
         .aspectRatio(1, contentMode: .fit)
     }
 
-    private func shade(_ cell: Cell) -> Double {
-        guard let selected = model.selectedCell else { return 0 }
-        if cell.id == selected.id { return 0.22 }
-        if cell.digit != 0 && cell.digit == selected.digit { return 0.14 }
-        return cell.shares(with: selected) ? 0.05 : 0
+    private var focusedNote: Int? { model.options.highlightNotes ? model.focus : nil }
+
+    private func shade(_ cell: Cell) -> Color {
+        let selected = model.selectedCell
+        if cell.id == selected?.id { return .primary.opacity(0.22) }
+        if let focus = model.focus, cell.digit == focus { return .accentColor.opacity(0.32) }
+        if let focusedNote, cell.notes.contains(focusedNote) { return .accentColor.opacity(0.12) }
+        if let selected, cell.shares(with: selected) { return .primary.opacity(0.05) }
+        return .clear
     }
 
     private func label(_ cell: Cell) -> String {
@@ -43,19 +47,20 @@ struct BoardView: View {
             parts.append("notes " + cell.notes.map(String.init).joined(separator: " "))
         }
         if cell.given { parts.append("given") }
-        if cell.conflict { parts.append("conflict") }
+        if cell.flagged { parts.append("wrong") }
         return parts.joined(separator: ", ")
     }
 }
 
 private struct CellView: View {
     let cell: Cell
-    let shade: Double
+    let shade: Color
+    let note: Int?
 
     var body: some View {
         GeometryReader { space in
             ZStack {
-                Color.primary.opacity(shade)
+                shade
                 if cell.digit != 0 {
                     Text(String(cell.digit))
                         .font(
@@ -66,7 +71,7 @@ private struct CellView: View {
                             )
                         )
                         .foregroundStyle(
-                            cell.conflict ? Color.red : cell.given ? .primary : .accentColor
+                            cell.flagged ? Color.red : cell.given ? .primary : .accentColor
                         )
                 } else {
                     notes(size: space.size.width)
@@ -82,8 +87,14 @@ private struct CellView: View {
                 GridRow {
                     ForEach(row * 3 + 1..<row * 3 + 4, id: \.self) { digit in
                         Text(String(digit))
-                            .font(.system(size: size * 0.24, design: .rounded))
-                            .foregroundStyle(.secondary)
+                            .font(
+                                .system(
+                                    size: size * 0.24,
+                                    weight: digit == note ? .bold : .regular,
+                                    design: .rounded
+                                )
+                            )
+                            .foregroundStyle(digit == note ? Color.accentColor : .secondary)
                             .opacity(cell.notes.contains(digit) ? 1 : 0)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }

@@ -26,6 +26,9 @@ func DigitsOf(digits ...Digit) Digits {
 // Has reports whether d is in the set.
 func (s Digits) Has(d Digit) bool { return s&(1<<d) != 0 }
 
+// With is the set and every digit in other.
+func (s Digits) With(other Digits) Digits { return s | other }
+
 // Without is the set less every digit in other.
 func (s Digits) Without(other Digits) Digits { return s &^ other }
 

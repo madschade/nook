@@ -67,9 +67,9 @@ func main() {
 				continue
 			}
 			if cell := models.Cell((row-1)*9 + column - 1); digit == models.Empty {
-				g.Erase(cell)
+				g.Erase(cell, models.NotesRemove)
 			} else {
-				g.Enter(cell, digit)
+				g.Enter(cell, digit, models.NotesRemove)
 			}
 		}
 	}

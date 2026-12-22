@@ -35,10 +35,12 @@ offline:
 
 check: lint offline test
 
-# Compile the Go core into ios/Mobile.xcframework (needs Xcode)
+# Compile the Go core into ios/Mobile.xcframework (needs Xcode); a failure leaves the last one
 core:
     GOBIN="$PWD/bin" go install tool
-    PATH="$PWD/bin:$PATH" gomobile bind -target ios,iossimulator -iosversion 17.0 -o ios/Mobile.xcframework ./pkg/mobile
+    PATH="$PWD/bin:$PATH" gomobile bind -target ios,iossimulator -iosversion 17.0 -o ios/build/Mobile.xcframework ./pkg/mobile
+    rm -rf ios/Mobile.xcframework
+    mv ios/build/Mobile.xcframework ios/Mobile.xcframework
 
 # Build the core and open the app in Xcode
 ios: core

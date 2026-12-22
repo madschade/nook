@@ -37,6 +37,11 @@ struct SudokuView: View {
             } label: {
                 Label("best times", systemImage: "trophy")
             }
+            NavigationLink {
+                OptionsView(model: model)
+            } label: {
+                Label("options", systemImage: "slider.horizontal.3")
+            }
             if model.started && !model.solved {
                 Menu("new") {
                     ForEach(Level.allCases, id: \.self) { level in

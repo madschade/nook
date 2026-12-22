@@ -13,7 +13,6 @@ func CountSolutions(b models.Board, limit int) int {
 			return 0
 		}
 	}
-	inOrder := func() []int { return []int{0, 1, 2, 3, 4, 5, 6, 7, 8} }
 	n := 0
 	search(&b, inOrder, func(models.Board) bool {
 		n++
@@ -21,6 +20,18 @@ func CountSolutions(b models.Board, limit int) int {
 	})
 	return n
 }
+
+// Solution is the first way found to complete a board, or false if there is none.
+func Solution(b models.Board) (models.Board, bool) {
+	var solution models.Board
+	none := search(&b, inOrder, func(found models.Board) bool {
+		solution = found
+		return false
+	})
+	return solution, !none
+}
+
+func inOrder() []int { return []int{0, 1, 2, 3, 4, 5, 6, 7, 8} }
 
 // RandomSolution is a full board.
 func RandomSolution(r *rand.Rand) models.Board {
